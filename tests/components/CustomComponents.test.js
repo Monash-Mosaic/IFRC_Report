@@ -35,6 +35,11 @@ import CustomComponents, {
   FeatureImage,
   ChapterImage,
   Anchor,
+  EndnotesLink,
+  InterChapterLink,
+  Asks,
+  Aims,
+  AsksAims
 } from '@/components/CustomComponents';
 
 jest.mock('next-intl/server', () => ({
@@ -64,6 +69,29 @@ describe('CustomComponents primitives', () => {
     expect(screen.getByLabelText('ReccomendationsTitle')).toHaveTextContent('Title text');
     expect(screen.getByLabelText('Reccomendations')).toHaveTextContent('Recommendation text');
   });
+
+  it('renders the default English quote icon', () => {
+  render(<SmallQuote>Quote text</SmallQuote>);
+
+  expect(screen.getByText('Quote text')).toBeInTheDocument();
+
+  // English should render the Lucide Quote icon
+  expect(document.querySelector('svg')).toBeInTheDocument();
+});
+
+it('renders French guillemets when variant is fr', () => {
+  render(
+    <SmallQuote variant="fr">
+      Texte de citation
+    </SmallQuote>
+  );
+
+  expect(screen.getByText('Texte de citation')).toBeInTheDocument();
+  expect(screen.getByText('«')).toBeInTheDocument();
+
+  // French variant should not render the Lucide Quote icon
+  expect(document.querySelector('svg')).not.toBeInTheDocument();
+});
 
   it('renders ContributorTag with column count', () => {
     const { container } = render(
@@ -285,6 +313,113 @@ describe('CustomComponents primitives', () => {
     expect(screen.getByAltText('Simple')).toBeInTheDocument();
     expect(screen.queryByRole('figcaption')).not.toBeInTheDocument();
   });
+
+  describe('EndnotesLink', () => {
+    const LINK_CLASS = 'underline decoration-blue-600 wrap-break-word break-all text-black';
+
+    it('renders a link with correct href, target and rel for a string URL', () => {
+      render(<EndnotesLink>https://www.example.com</EndnotesLink>);
+
+      const link = screen.getByRole('link', { name: 'https://www.example.com' });
+      expect(link).toHaveAttribute('href', 'https://www.example.com');
+      expect(link).toHaveAttribute('target', '_blank');
+      expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+      expect(link).toHaveClass(...LINK_CLASS.split(' '));
+      expect(link.querySelector('a')).not.toBeInTheDocument();
+    });
+
+    it('renders a single anchor when child is an <a> element', () => {
+      render(
+        <EndnotesLink data-testid="endnotes-link" aria-label="External source">
+          <a href="https://www.example.com" className="child-class">
+            Click here
+          </a>
+        </EndnotesLink>
+      );
+
+      const link = screen.getByRole('link', { name: 'External source' });
+      expect(screen.getAllByRole('link')).toHaveLength(1);
+      expect(link).toHaveAttribute('href', 'https://www.example.com');
+      expect(link).toHaveAttribute('target', '_blank');
+      expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+      expect(link).toHaveAttribute('data-testid', 'endnotes-link');
+      expect(link).toHaveClass('child-class');
+      expect(link).toHaveClass(...LINK_CLASS.split(' '));
+      expect(link).toHaveTextContent('Click here');
+      expect(link.querySelector('a')).not.toBeInTheDocument();
+    });
+
+    it('renders a full URL string on one line', () => {
+      render(<EndnotesLink>https://www.youtube.com/watch?v=iSVOU1PqeM0</EndnotesLink>);
+
+      const link = screen.getByRole('link', {
+        name: 'https://www.youtube.com/watch?v=iSVOU1PqeM0',
+      });
+      expect(screen.getAllByRole('link')).toHaveLength(1);
+      expect(link).toHaveAttribute('href', 'https://www.youtube.com/watch?v=iSVOU1PqeM0');
+      expect(link).toHaveAttribute('target', '_blank');
+      expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+      expect(link).toHaveClass(...LINK_CLASS.split(' '));
+      expect(link.querySelector('a')).not.toBeInTheDocument();
+    });
+
+    it('throws when an anchor child is followed by trailing URL text', () => {
+      expect(() =>
+        render(
+          <EndnotesLink>
+            <a href="https://www.youtube.com/watch">https://www.youtube.com/watch</a>
+            ?v=iSVOU1PqeM0
+          </EndnotesLink>
+        )
+      ).toThrow(
+        'EndnotesLink children must be a single URL string or a single anchor element.'
+      );
+    });
+  });
+
+  it('renders InterChapterLink with href and children', () => {
+    render(<InterChapterLink href="/chapter-2">Go to Chapter 2</InterChapterLink>);
+
+    const link = screen.getByRole('link', { name: 'Go to Chapter 2' });
+    expect(link).toBeInTheDocument();
+    expect(link).toHaveAttribute('href', '/chapter-2');
+    expect(screen.getByText('Go to Chapter 2')).toBeInTheDocument();
+  });
+
+  it('renders InterChapterLink with default purple styling on inner span', () => {
+    render(<InterChapterLink href="/chapter-3">Chapter 3</InterChapterLink>);
+
+    const span = screen.getByText('Chapter 3');
+    expect(span).toHaveClass('text-purple-600');
+  });
+
+  it('renders InterChapterLink with additional className merged onto span', () => {
+    render(
+      <InterChapterLink href="/chapter-4" className="underline">
+        Chapter 4
+      </InterChapterLink>
+    );
+
+    const span = screen.getByText('Chapter 4');
+    expect(span).toHaveClass('text-purple-600 underline');
+  });
+
+  it('renders InterChapterLink with empty className without trailing space', () => {
+    render(<InterChapterLink href="/chapter-5">Chapter 5</InterChapterLink>);
+
+    const span = screen.getByText('Chapter 5');
+    expect(span.className).toBe('text-purple-600');
+  });
+
+  it('passes extra props to the anchor element', () => {
+    render(
+      <InterChapterLink href="/chapter-6" data-testid="inter-link">
+        Chapter 6
+      </InterChapterLink>
+    );
+
+    expect(screen.getByTestId('inter-link')).toHaveAttribute('href', '/chapter-6');
+  });
 });
 
 describe('CustomComponents async components', () => {
@@ -325,6 +460,39 @@ describe('CustomComponents async components', () => {
     expect(screen.getByText('Box body')).toBeInTheDocument();
     expect(screen.getByText('Contributor Tag')).toBeInTheDocument();
     expect(screen.getByText('title 1')).toBeInTheDocument();
+  });
+
+  it('renders Asks', async () => {
+    const element = await Asks({ children: 'Ask Text' });
+    render(element);
+
+    expect(screen.getByText('asks')).toBeInTheDocument();
+    expect(screen.getByText('Ask Text')).toBeInTheDocument();
+  });
+
+  it('renders Aims', async () => {
+    const element = await Aims({ children: 'Aim Text' });
+    render(element);
+
+    expect(screen.getByText('aims')).toBeInTheDocument();
+    expect(screen.getByText('Aim Text')).toBeInTheDocument();
+  });
+
+  it('renders AsksAims with Asks and Aims children', async () => {
+    const asksElement = await Asks({ children: 'Ask Text' });
+    const aimsElement = await Aims({ children: 'Aim Text' });
+
+    render(
+      <AsksAims>
+        {asksElement}
+        {aimsElement}
+      </AsksAims>
+    );
+
+    expect(screen.getByText('asks')).toBeInTheDocument();
+    expect(screen.getByText('Ask Text')).toBeInTheDocument();
+    expect(screen.getByText('aims')).toBeInTheDocument();
+    expect(screen.getByText('Aim Text')).toBeInTheDocument();
   });
 });
 

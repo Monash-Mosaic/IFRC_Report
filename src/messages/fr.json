@@ -253,8 +253,10 @@
     "body": "La Fédération internationale des Sociétés de la Croix‑Rouge et du Croissant-Rouge (Fédération internationale) est le plus grand réseau humanitaire au monde, qui compte 191 Sociétés nationales de la Croix-Rouge et du Croissant-Rouge membres et près de 17 millions de volontaires. Nos volontaires sont présents dans les communautés avant, pendant et après les crises et les catastrophes. Nous œuvrons dans les environnements les moins accessibles et les plus complexes afin de sauver des vies et de promouvoir la dignité humaine. Nous aidons les communautés à devenir plus fortes et plus résilientes pour que chacun puisse mener une vie sûre et saine, et avoir des possibilités de prospérer.",
     "coverPhotoTitle": "Photo de couverture",
     "coverPhotoText": "Camp de Bourj el-Barajneh au Liban, 10 septembre 2025.\nCette approche centrée sur les personnes réduit les obstacles d’accès et les réticences tout en préservant la dignité, la confiance et la continuité des soins dans un contexte difficile.\nLama Chidiac, IFRC.",
+    "synthesisPhotoTitle": "Photo de couverture de Synthesis",
+    "synthesisPhotoText": "Les bénévoles de la Société du Croissant-Rouge palestinien font du porte-à-porte dans le camp de Bourj el-Barajneh, au Liban, pour écouter les préoccupations des habitants, leur fournir des informations pratiques et orienter les familles vers les dispensaires de l'UNRWA, afin d'aider les enfants à rattraper les vaccins manqués. Cette approche centrée sur les personnes réduit les obstacles à l'accès aux soins tout en préservant la dignité, la confiance et la continuité des soins dans un contexte difficile.\nSeptembre 2025. Lama Chidiac, FICR",
     "insidePhotosTitle": "Photos intérieures",
-    "insidePhotosText": "Syrian Arab Red Crescent • Lama Chidiac, IFRC • Aki Kolehmainen, Finnish Red Cross • Syrian Arab Red Crescent • Lama Chidiac, IFRC • IFRC • Paul Wu, IFRC • IFRC et Croix-Rouge équatorienne • Pakistan Red Crescent • IFRC",
+    "insidePhotosText": "Croissant-Rouge égyptien • James Tamba-Martha, Société de la Croix-Rouge de Sierra Leone • Lama Chidiac, FICR • Aki Kolehmainen, Croix-Rouge finlandaise • Lama Chidiac, FICR • Croissant-Rouge arabe syrien • Lama Chidiac, FICR • FICR • Croissant-Rouge syrien • Lama Chidiac, FICR • FICR • Paul Wu, FICR • FICR et Croix-Rouge équatorienne • Croissant-Rouge pakistanais • Croissant-Rouge turc • Aki Kolehmainen, Croix-Rouge finlandaise • FICR et Croix-Rouge équatorienne • Aki Kolehmainen, Croix-Rouge finlandaise • Croissant-Rouge turc • Aki Kolehmainen, Croix-Rouge finlandaise • Lama Chidiac, FICR • Le président de la FICR lors des réunions statutaires de la Croix-Rouge et du Croissant-Rouge, Genève, Suisse, 2024, FICR • Aki Kolehmainen, Croix-Rouge finlandaise • Croix-Rouge italienne • Croissant-Rouge pakistanais • Aki Kolehmainen, Croix-Rouge finlandaise • Croissant-Rouge arabe syrien • Paul Wu, FICR • Croix-Rouge finlandaise • Croissant-Rouge turc • Aki Kolehmainen, Croix-Rouge finlandaise • James Tamba-Marth, Société de la Croix-Rouge de Sierra Leone • Aki Kolehmainen, Croix-Rouge finlandaise • Aki Kolehmainen, Croix-Rouge finlandaise",
     "contactUsTitle": "Nous contacter",
     "contactUsText": "Les demandes de reproduction commerciale doivent être adressées au secrétariat de l’IFRC :",
     "addressTitle": "Adresse",
@@ -267,9 +269,9 @@
     "isbnTitle": "ISBN",
     "isbnText": "978-2-9701289-8-4",
     "pdfUrlTitle": "URL PDF",
-    "pdfUrlText": "https://www.ifrc.org/sites/default/files/2026-02/WDR2026_FullReport_EN.pdf",
+    "pdfUrlText": "https://www.ifrc.org/sites/default/files/2026-03/WDR2026_FullReport_FR.pdf",
     "webUrlTitle": "URL de la version web",
-    "webUrlText": "https://www.ifrc.org/document/world-disasters-report-2026"
+    "webUrlText": "https://www.ifrc.org/fr/document/rapport-sur-les-catastrophes-dans-monde-2026"
   },
   "Acknowledgements": {
     "meta": {
@@ -299,6 +301,30 @@
     "heroSubtitle": "Aperçus multimédias, expériences vécues et recommandations concrètes pour les politiques et la pratique.",
     "heroAlt": "Bannière Découvrez le guide interactif",
     "browseTopics": "Parcourir les sujets",
+    "tags": {
+        "psychological": "Psychologique",
+        "societal": "Sociétal",
+        "social": "Social",
+        "informational": "Informationnel",
+        "digital_technological": "Numérique/technologique",
+        "physical": "Physique",
+        "deprivational": "Financier/économique/lié à la privation",
+        "access_constraints": "Contraintes d'accès et risques d'acceptation",
+        "distorted_needs": "Signaux de besoins et de demande faussés",
+        "programme": "Efficacité des programmes et redevabilité",
+        "safety": "Sécurité et sûreté du personnel et des volontaires",
+        "community_engagement": "Engagement communautaire et redevabilité",
+        "information_aid": "L'information comme aide",
+        "prebunking": "Prébunking et résilience narrative",
+        "rumour_tracking": "Suivi des rumeurs et alerte précoce",
+        "trusted_messenger": "Messagers de confiance et intermédiaires locaux",
+        "debunking": "Démystification et communication corrective",
+        "partnership": "Partenariat et coordination",
+        "regulation": "Réglementation et cadres de politique publique",
+        "freedom": "Liberté d'expression et droit à l'information",
+        "technology_governance": "Gouvernance technologique et redevabilité des plateformes",
+        "principles": "Principes humanitaires et neutralité"
+    },
     "browseOperationalImpact": "Impact opérationnel",
     "browseResponseStrategy": "Stratégie de réponse",
     "browseHarm": "Types de préjudice",
@@ -323,7 +349,7 @@
   },
 
   "ContributionInsight": {
-    "title": "Aperçu des Contributions"
+    "title": "Perspectives des contributeurs"
   },
   "TohIcons": {
     "deprivational": "Privation",
@@ -357,5 +383,9 @@
     "frenchEditor": "Florence Marot",
     "contributions": "Le <italic>Rapport sur les catastrophes dans le monde 2026</italic> comprend près de 100 contributions écrites de plus de 60 praticiens et chercheurs du secteur humanitaire, ainsi que de gouvernements, de milieux académiques, de la société civile et bien au-delà. Ces contributions apparaissent tout au long du rapport dans des encadrés intitulés « Perspectives des contributeurs », qui mentionnent les auteurs individuels et leurs organisations respectives. En ce qui concerne la présente <italic>Synthèse</italic>, elle prend appui sur cette expertise collective sans toutefois citer ou mentionner les différents contributeurs.",
     "research": "L' <bold>Académie Solferino de la Fédération internationale</bold> a mené une étude rapide de deux mois sur les connaissances communautaires avec 40 volontaires et membres du personnel de 10 Sociétés nationales. Agissant en tant que chercheurs communautaires, ils ont interrogé 132 volontaires et membres de communautés touchées par des crises humanitaires. Les résultats ont été synthétisés par des universitaires bénévoles de l'Université du Michigan, de l'Université de Northumbria et de l'Open Lab (Université de Newcastle), afin de préserver les nuances locales. Des citations sélectionnées apparaissent tout au long du rapport."
+  },
+  "AsksAims": {
+    "asks": "Exigences",
+    "aims": "Objectifs"
   }
 }

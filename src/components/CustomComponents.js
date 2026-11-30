@@ -10,7 +10,7 @@ import {
   Social,
   Societal,
 } from '@/components/icons/toh';
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import Tooltip from './Tooltip';
 import Image from 'next/image';
 
@@ -111,19 +111,26 @@ export function SideNote({ children, ...props }) {
   );
 }
 
-export function SmallQuote({ children, ...props }) {
+export function SmallQuote({ children, variant = 'default', ...props }) {
+  const isFrench = variant === 'fr';
+
   return (
     <blockquote
-      className="font-[var(--font-bespoke-serif)] my-4 text-2xl font-extrabold"
+      className="font-[var(--font-bespoke-serif)] my-4 text-2xl font-extrabold max-w-full overflow-hidden"
       {...props}
     >
-      <div className="flex items-start gap-4">
-        <Quote
-          className="w-8 h-8 shrink-0 rotate-180 text-[#ee2435]"
-          strokeWidth={2}
-          fill="#ee2435"
-        />
-        <span>{children}</span>
+      <div className="flex items-start gap-3 sm:gap-8 min-w-0 max-w-full">
+        {isFrench ? (
+          <span className="shrink-0 text-[#ee2435] text-6xl sm:text-[5.5rem] font-black leading-[0.75] relative -top-3 sm:-top-5 tracking-[-0.16em]">«</span>
+        ) : (
+          <Quote
+            className="w-8 h-8 shrink-0 rotate-180 text-[#ee2435]"
+            strokeWidth={2}
+            fill="#ee2435"
+          />
+        )}
+
+        <span className="min-w-0 max-w-full break-words">{children}</span>
       </div>
     </blockquote>
   );
@@ -131,7 +138,10 @@ export function SmallQuote({ children, ...props }) {
 
 export function SmallQuoteAuthor({ children, ...props }) {
   return (
-    <div className="text-start font-extralight border-t-2 border-[#ee2435]" {...props}>
+    <div
+      className="ms-12 text-start font-extralight border-t-2 border-[#ee2435]"
+      {...props}
+    >
       {children}
     </div>
   );
@@ -200,8 +210,56 @@ export function ContributorSpotlightRole({ children, ...props }) {
 
 export function ChapterQuote({ children, ...props }) {
   return (
-    <div style={{ color: '#6b7280', fontSize: '2rem' }} {...props}>
+    <div style={{ color: '#6b7280', fontSize: '2rem', lineHeight: 1.2 }} {...props}>
       {children}
+    </div>
+  );
+}
+
+export function AsksAims({ children, ...props }) {
+  return (
+    <section
+      className="relative block lg:grid lg:grid-cols-2 lg:gap-12 lg:items-start my-8"
+      {...props}
+    >
+      {/* vertical divider (desktop only) */}
+      <div className="hidden lg:block absolute left-1/2 top-0 h-full w-px bg-black -translate-x-1/2" />
+
+      {children}
+    </section>
+  );
+}
+
+export async function Asks({ children, ...props }) {
+  const t = await getTranslations('AsksAims');
+  return (
+    <div {...props}>
+      {/* Title NOT bold */}
+      <div className="text-[#ee2435] text-2xl font-normal border-b-2 border-black pb-1 mb-4 lg:border-b-0">
+        {t('asks')}
+      </div>
+
+      {/* Content IS bold */}
+      <div className="font-bold leading-relaxed [&>p]:mb-4 [&>p:last-child]:mb-0">
+        {children}
+      </div>
+    </div>
+  );
+}
+
+export async function Aims({ children, ...props }) {
+  const t = await getTranslations('AsksAims');
+  return (
+    <div className="mt-8 lg:mt-0" {...props}>
+      {/* Title NOT bold */}
+      <div className="text-[#ee2435] text-2xl font-normal border-b-2 border-black pb-1 mb-4 lg:border-b-0">
+        {t('aims')}
+      </div>
+
+      {/* Content IS bold */}
+      <div className="font-bold leading-relaxed [&>p]:mb-4 [&>p:last-child]:mb-0">
+        {children}
+      </div>
     </div>
   );
 }
@@ -474,7 +532,7 @@ export const Box = async ({ children, index, types, arrowHref, arrowLabel, ...pr
         return (
           <div key={index} className="grid grid-cols-[5%_95%] w-full h-auto">
             <div className="[border-inline-end:1px_solid_#ee2435]" />
-            <div className="grid grid-cols-1 gap-8 pt-[20px] pb-[calc(var(--spacing)*8)] [padding-inline-start:1.5rem]">
+            <div className="grid grid-cols-1 gap-8 pt-[20px] pb-[calc(var(--spacing)*8)] [padding-inline-start:1.5rem] font-light">
               {chunk}
             </div>
           </div>
@@ -580,10 +638,51 @@ export function ChapterImage({
 }
 
 export function EndnotesLink({ children, ...props }) {
+  const linkClass = 'underline decoration-blue-600 wrap-break-word break-all text-black';
+  const childArray = React.Children.toArray(children);
+  const anchorChild = childArray.find(
+    (child) => React.isValidElement(child) && child.type === 'a'
+  );
+  const trailingText = childArray
+    .filter((child) => typeof child === 'string')
+    .join('')
+    .trim();
+
+  if (anchorChild && trailingText) {
+    throw new Error(
+      'EndnotesLink children must be a single URL string or a single anchor element.'
+    );
+  }
+
+  const rawHref = anchorChild
+    ? anchorChild.props.href
+    : typeof children === 'string'
+      ? children
+      : trailingText;
+
+  const href = (() => {
+    const trimmed = String(rawHref ?? '').trim();
+    if (!trimmed) return trimmed;
+    if (trimmed.startsWith('#') || trimmed.startsWith('/') || trimmed.startsWith('//')) return trimmed;
+    if (/^[a-zA-Z][a-zA-Z\d+\-.]*:/.test(trimmed)) return trimmed;
+    return `https://${trimmed}`;
+  })();
+
+  const content = anchorChild ? anchorChild.props.children : children;
+  const mergedClassName = anchorChild
+    ? [anchorChild.props.className, linkClass].filter(Boolean).join(' ')
+    : linkClass;
+
   return (
-    <span className="underline decoration-[#68ACFD] wrap-break-word break-all" {...props}>
-      {children}
-    </span>
+    <a
+      href={href}
+      className={mergedClassName}
+      {...props}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      {content}
+    </a>
   );
 }
 
@@ -591,6 +690,14 @@ export function ChapterLink({ children, ...props }) {
   return (
     <a className="text-[#ee2435]" {...props}>
       {children}
+    </a>
+  );
+}
+
+export function InterChapterLink({ href, children, className = '', ...props }) {
+  return (
+    <a href={href} {...props}>
+      <span className={['text-purple-600', className].filter(Boolean).join(' ')}>{children}</span>
     </a>
   );
 }
@@ -628,6 +735,72 @@ export function FigureLabel({ index, label = 'Fig', className = '', ...props }) 
   );
 }
 
+export function Table({children, className = '', ...props}) {
+  return (
+    <table className={`w-full border-separate border-spacing-x-2 border-spacing-y-0 text-start ${className}`} {...props}>
+      {children}
+    </table>
+  );
+}
+
+export function TableCaption({ children, className = '', ...props }) {
+  return (
+    <caption className={`target:scroll-mt-[100px] caption-top [padding-inline-start:1rem] text-4xl font-bold text-start mb-4 ${className}`} {...props}>
+      {children}
+    </caption>
+  )
+}
+
+export function TableColGroup({ columns = [] }) {
+  return (
+    <colgroup>
+      {columns.map((column, index) => (
+        <col key={index} className={column} />
+      ))}
+    </colgroup>
+  );
+}
+
+export function TableHead({ children, className = '', ...props }) {
+  return (
+    <thead className={`${className}`} {...props}>
+      {children}
+    </thead>
+  );
+}
+
+export function TableRow({ children, className = '', ...props }) {
+  return (
+    <tr className={`${className}`} {...props}>
+      {children}
+    </tr>
+  )
+}
+
+export function TableHeaderCell({ children, className = '', ...props }) {
+  return (
+    <th className={`border-t-[2px] border-[#3a3a3a] py-6 font-bold text-start align-top ${className}`} {...props}>
+      {children}
+    </th>
+  );
+}
+
+export function TableBody({ children, className = '', ...props }) {
+  return (
+    <tbody className={`${className}`} {...props}>
+      {children}
+    </tbody>
+  );
+}
+
+export function TableCell({ children, className = '', ...props }) {
+  return (
+    <td className={`border-t-[1px] pt-2 pb-4 pe-2 text-start align-top ${className}`} {...props}>
+      {children}
+    </td>
+  )
+}
+
 const CustomComponents = {
   Box,
   H1Contributor,
@@ -654,16 +827,28 @@ const CustomComponents = {
   Definition,
   DefinitionDescription,
   H1Contributor,
+  Asks,
+  Aims,
+  AsksAims,
   Reccomendations,
   ReccomendationsTitle,
   EndnotesLink,
   ChapterLink,
+  InterChapterLink,
   HeadingLabel,
   TableLabel,
   FigureLabel,
   FundamentalPrinciples,
   FundamentalPrinciplesDescriptionBox,
   FundamentalPrinciplesDescriptionBoxBody,
+  Table,
+  TableCaption,
+  TableColGroup,
+  TableHead,
+  TableRow,
+  TableHeaderCell,
+  TableBody,
+  TableCell
 };
 
 export default CustomComponents;

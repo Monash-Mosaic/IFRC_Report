@@ -58,7 +58,7 @@ export const TAG_CATEGORIES = [
 ];
 
 export default function TagContainer({ selectedTag, handleSelectionTag }) {
-  const t = useTranslations('Engagement');
+  const t = useTranslations('Discover');
   const selectedCount = Object.values(selectedTag).filter(Boolean).length;
 
   return (
@@ -100,7 +100,7 @@ export default function TagContainer({ selectedTag, handleSelectionTag }) {
                       : 'bg-white text-[#ee2435] border-[#ee2435]/40 hover:border-[#ee2435] hover:bg-red-50'
                   }`}
                 >
-                  {tag.label}
+                  {t(`tags.${tag.id}`)}
                 </button>
               ))}
             </React.Fragment>
