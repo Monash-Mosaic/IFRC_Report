@@ -55,6 +55,18 @@ describe('XML chapter renderer', () => {
     expect(html).toContain('Physical');
     expect(html).toContain('<svg');
     expect(html).not.toMatch(/<h2[^>]*>Typology of harm<\/h2>/);
+  it('renders auto-numbered h1 headings with HeadingLabel', () => {
+    const tree = convertToChapterTree(parseXmlSource(
+      '<Story><Story><chapter-title>T</chapter-title>' +
+      '<h1>Defining harmful information</h1>' +
+      '</Story></Story>'
+    ), { chapterNumber: 1 });
+    const html = renderToStaticMarkup(renderChapter(tree));
+
+    expect(html).toContain('>1.1<');
+    expect(html).toContain('text-[#fe4d60]');
+    expect(html).toContain('Defining harmful information');
+    expect(html).toMatch(/<h1[^>]*id="defining-harmful-information"/);
   });
 
   it('renders definition style tags with Definition and DefinitionDescription', () => {
@@ -97,7 +109,7 @@ describe('XML chapter renderer', () => {
     expect(renderToStaticMarkup(renderChapter(tree))).toBe(expected);
   });
 
-  it('renders safe links, figures and captions', () => {
+  it('renders safe links', () => {
     const tree = {
       type: 'chapter',
       children: [
@@ -106,15 +118,11 @@ describe('XML chapter renderer', () => {
           props: { href: '#section' },
           children: [{ type: 'text', value: 'Jump' }],
         },
-        {
-          type: 'figure',
-          props: { src: '/image.webp', alt: 'Image', caption: 'Caption' },
-        },
       ],
     };
 
     expect(renderToStaticMarkup(renderChapter(tree))).toContain(
-      '<a href="#section">Jump</a><figure><img src="/image.webp" alt="Image"/><figcaption>Caption</figcaption></figure>'
+      '<a href="#section">Jump</a>'
     );
   });
 
@@ -133,5 +141,35 @@ describe('XML chapter renderer', () => {
     expect(html).toContain('See <em>Book</em>.');
     expect(html).toContain('href="https://www.who.int"');
     expect(html).toContain('<a href="#endnote-ref-1" aria-label="Back to reference 1">↩</a>');
+  });
+
+  it('renders a figure as ChapterImage with its label, title and source caption', () => {
+    const tree = convertToChapterTree(parseXmlSource(
+      '<Story><Story><chapter-title>T</chapter-title>' +
+      '<h1-figures-body>AI Incident Tracker</h1-figures-body>' +
+      '<normal><fig imagePath="/wdr25/chapter-01/Fig-1-3.webp"/></normal>' +
+      '<source>Sources: <bold>MIT</bold> dashboards</source></Story></Story>'
+    ), { locale: 'en', chapterNumber: 1 });
+    const html = renderToStaticMarkup(renderChapter(tree));
+
+    expect(html).toContain('Fig 1.1');
+    expect(html).toContain('AI Incident Tracker');
+    expect(html).toContain('alt="AI Incident Tracker"');
+    expect(html).toMatch(/<figcaption[^>]*>Sources: <strong>MIT<\/strong> dashboards<\/figcaption>/);
+  });
+
+  it('renders a box figure beside its text in two columns', () => {
+    const tree = convertToChapterTree(parseXmlSource(
+      '<Story><Story><chapter-title>T</chapter-title>' +
+      '<Box index="1.1" types="Physical"><h1-fig-box>Posts on X</h1-fig-box>' +
+      '<ColumParagraphs><ColumParagraph><normal-box>Left text</normal-box></ColumParagraph>' +
+      '<ColumParagraph><anchor><fig imagePath="/wdr25/chapter-01/fig.webp"/></anchor></ColumParagraph>' +
+      '</ColumParagraphs></Box></Story></Story>'
+    ), { locale: 'en', chapterNumber: 1 });
+    // Box itself suspends under renderToStaticMarkup, so render its contents.
+    const html = renderToStaticMarkup(renderChildren(tree.children[0].children));
+
+    expect(html).toMatch(/Fig 1\.1.*Posts on X.*<div class="grid gap-6 md:grid-cols-2"><div class="space-y-4"><p>Left text<\/p><\/div><div class="space-y-4"><figure/s);
+    expect(html).toContain('alt="Posts on X"');
   });
 });

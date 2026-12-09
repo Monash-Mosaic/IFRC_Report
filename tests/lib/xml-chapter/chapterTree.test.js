@@ -74,7 +74,7 @@ describe('XML chapter normalization', () => {
     ['quote', '<quote>Quoted text</quote>', 'component'],
     ['quote author', '<quote-author>Author</quote-author>', 'component'],
     ['chapter quote', '<chapter-quote>Quoted text</chapter-quote>', 'quote'],
-    ['figure', '<fig href_fmt="figure.jpg"></fig>', 'figure'],
+    ['figure', '<fig imagePath="/figure.jpg"></fig>', 'component'],
     ['endnote reference', `<normal>Text<endnotes-ref endnoteId="n1"/></normal>${ENDNOTES}`, 'paragraph'],
     ['table', '<Table><Cell>Cell text</Cell></Table>', 'component'],
     ['typology insight', '<toh-body-box>p1.3</toh-body-box>', 'component'],
@@ -85,6 +85,43 @@ describe('XML chapter normalization', () => {
       : result.children[0];
 
     expect(node.type).toBe(expectedType);
+  });
+
+  it('auto-numbers plain h1 headings with HeadingLabel from chapterNumber', () => {
+    const result = convertToChapterTree(chapterWith(
+      '<h1-introduction>Introduction </h1-introduction>' +
+      '<h1>Defining harmful information </h1>' +
+      '<h1>The evolving information ecosystem </h1>' +
+      '<h1-conclusion>Concluding remarks</h1-conclusion>'
+    ), { chapterNumber: 1 });
+
+    expect(result.children.map((node) => [
+      node.value,
+      node.children?.[0]?.type === 'component' ? node.children[0].props.index : null,
+    ])).toEqual([
+      ['Introduction', null],
+      ['Defining harmful information', '1.1'],
+      ['The evolving information ecosystem', '1.2'],
+      ['Concluding remarks', null],
+    ]);
+  });
+
+  it('keeps an explicit heading index attribute when provided', () => {
+    const result = convertToChapterTree(chapterWith(
+      '<h1 index="1.4">Information integrity in crisis situations</h1>'
+    ), { chapterNumber: 1 });
+
+    expect(result.children[0].children[0]).toEqual({
+      type: 'component',
+      name: 'HeadingLabel',
+      props: { index: '1.4' },
+    });
+  });
+
+  it('rejects an invalid heading index attribute', () => {
+    expect(() => convertToChapterTree(chapterWith(
+      '<h1 index="bad">Labeled</h1>'
+    ), { chapterNumber: 1 })).toThrow(XmlChapterError);
   });
 
   it('maps definition style tags to Definition and DefinitionDescription', () => {
@@ -260,6 +297,51 @@ describe('XML chapter normalization', () => {
     walkToc(result.tableOfContents);
     expect(tocValues.some((value) => /infodemic/i.test(value))).toBe(false);
     expect(tocValues.some((value) => /typology of harm/i.test(value))).toBe(false);
+    expect(result.tableOfContents.some((item) => /infodemic/i.test(item.value))).toBe(false);
+
+    const labeledHeadings = result.children.filter((node) =>
+      node.type === 'heading' &&
+      node.children?.[0]?.type === 'component' &&
+      node.children[0].name === 'HeadingLabel'
+    );
+    expect(labeledHeadings.map((node) => [node.children[0].props.index, node.value])).toEqual([
+      ['1.1', 'Defining harmful information'],
+      ['1.2', 'The evolving information ecosystem'],
+      ['1.3', 'Who are the threat actors?'],
+      ['1.4', 'Information integrity in crisis situations'],
+      ['1.5', 'From broadcast to twoway engagement'],
+      ['1.6', 'Who is most vulnerable to harmful information – and why?'],
+      ['1.7', 'What is the impact of harmful information?'],
+      ['1.8', 'Artificial intelligence and harmful information'],
+      ['1.9', 'Narratives shape perception, trust and action'],
+      ['1.10', 'Controlling accessibility and content moderation'],
+      ['1.11', 'Analysis and monitoring of harmful information'],
+    ]);
+
+    const figures = [];
+    const visit = (nodes) => nodes.forEach((n) => {
+      if (n.name === 'ChapterImage' || (n.name === 'Anchor' && n.props.meta)) figures.push(n);
+      if (n.children) visit(n.children);
+    });
+    visit(result.children);
+    expect(figures.map((n) => [n.name, n.props.meta ?? n.props.imageIndex, n.props.imagePath])).toEqual([
+      ['Anchor', 'Fig 1.1', undefined],
+      ['ChapterImage', undefined, '/wdr25/chapter-01/fig-1-1-c_opt.webp'],
+      ['ChapterImage', '1.2', '/wdr25/chapter-01/c1-word-cloud.webp'],
+      ['ChapterImage', '1.3', '/wdr25/chapter-01/Fig-1-3.webp'],
+    ]);
+    expect(JSON.stringify(result.tableOfContents)).not.toMatch(/Posts on X|AI Incident Tracker|Threat actors involved/);
+
+    const box11 = result.children.find((n) => n.name === 'Box' && n.props.index === '1.1');
+    const anchorAt = box11.children.findIndex((n) => n.name === 'Anchor');
+    const columns = box11.children[anchorAt + 1];
+    expect(columns.name).toBe('ColumParagraphs');
+    const [textColumn, imageColumn] = columns.children;
+    expect(textColumn.children.map((n) => n.type))
+      .toEqual(['paragraph', 'paragraph', 'listItem', 'listItem', 'listItem', 'paragraph']);
+    expect(imageColumn.children).toMatchObject([
+      { name: 'ChapterImage', props: { imagePath: '/wdr25/chapter-01/fig-1-1-c_opt.webp', alt: 'Posts on X, November and December 2024' } },
+    ]);
   });
 
   it.each([
@@ -317,6 +399,106 @@ describe('XML chapter normalization', () => {
       expect(() => convertToChapterTree(chapterWith(
         `<normal>A<endnotes-ref endnoteId="a"/></normal><endnotes>${note('a', 1)}</endnotes>`
       ), { locale: 'xx' })).toThrow(XmlChapterError);
+    });
+  });
+
+  describe('figures', () => {
+    const figures = (xml) => convertToChapterTree(chapterWith(xml), { locale: 'en', chapterNumber: 1 });
+
+    it('renders an untitled fig as an unnumbered ChapterImage with empty alt', () => {
+      const result = figures('<normal><fig imagePath="/wdr25/a.webp" href_fmt="images/a_fmt2.png"/></normal>');
+      expect(result.children).toEqual([
+        { type: 'component', name: 'ChapterImage', props: { imagePath: '/wdr25/a.webp', alt: '' } },
+      ]);
+    });
+
+    it('folds a figure title, subtitle and source into one numbered ChapterImage', () => {
+      const result = figures(
+        '<h1>Intro</h1>' +
+        '<h1-figures-body>AI Incident Tracker </h1-figures-body>' +
+        '<h2-figures-body>Severity over time. </h2-figures-body>' +
+        '<normal><fig imagePath="/wdr25/fig.webp"/></normal>' +
+        '<source>Sources: <body-hyperlinks>MIT</body-hyperlinks> dashboards</source>'
+      );
+      expect(result.children[1]).toEqual({
+        type: 'component',
+        name: 'ChapterImage',
+        props: {
+          imagePath: '/wdr25/fig.webp',
+          imageTitle: 'AI Incident Tracker',
+          imageSubtitle: 'Severity over time.',
+          imageIndex: '1.1',
+          alt: 'AI Incident Tracker',
+        },
+        caption: expect.any(Array),
+      });
+      expect(result.children[1].caption.map((c) => c.value).join('')).toBe('Sources: MIT dashboards');
+      expect(result.children).toHaveLength(2);
+      expect(result.tableOfContents).toEqual([{ depth: 1, value: 'Intro', id: 'intro' }]);
+    });
+
+    it('renders a box figure as a numbered Anchor followed by an untitled ChapterImage', () => {
+      const result = figures(
+        '<h1-figures-body>First</h1-figures-body><fig imagePath="/a.webp"/>' +
+        '<Box index="1.1" types="Physical"><h1-fig-box>Posts on X </h1-fig-box>' +
+        '<anchor><fig imagePath="/b.webp" width="782" height="1366"/></anchor></Box>'
+      );
+      const box = result.children[1];
+      expect(box.children).toEqual([
+        { type: 'component', name: 'Anchor', props: { meta: 'Fig 1.2' }, children: [{ type: 'text', value: 'Posts on X' }] },
+        { type: 'component', name: 'ChapterImage', props: { imagePath: '/b.webp', width: 782, height: 1366, alt: 'Posts on X' } },
+      ]);
+      expect(result.tableOfContents).toEqual([]);
+    });
+
+    it('places a box figure in two columns after its numbered Anchor', () => {
+      const result = figures(
+        '<Box index="1.1" types="Physical"><h1-fig-box>Posts on X </h1-fig-box>' +
+        '<ColumParagraphs><ColumParagraph><normal-box>Text</normal-box></ColumParagraph>' +
+        '<ColumParagraph><anchor><fig imagePath="/b.webp"/></anchor></ColumParagraph></ColumParagraphs></Box>'
+      );
+      expect(result.children[0].children).toEqual([
+        { type: 'component', name: 'Anchor', props: { meta: 'Fig 1.1' }, children: [{ type: 'text', value: 'Posts on X' }] },
+        {
+          type: 'component', name: 'ColumParagraphs', props: {}, children: [
+            { type: 'component', name: 'ColumParagraph', props: {}, children: [
+              { type: 'paragraph', children: [{ type: 'text', value: 'Text' }] },
+            ] },
+            { type: 'component', name: 'ColumParagraph', props: {}, children: [
+              { type: 'component', name: 'ChapterImage', props: { imagePath: '/b.webp', alt: 'Posts on X' } },
+            ] },
+          ],
+        },
+      ]);
+    });
+
+    it.each([
+      ['a figure title with no fig', '<h1-figures-body>T</h1-figures-body><normal>Text</normal>'],
+      ['a box figure title with no fig', '<h1-fig-box>T</h1-fig-box><normal>Text</normal>'],
+      ['a source with text that follows no figure', '<normal>Text</normal><source>Sources: X</source>'],
+      ['a fig without imagePath', '<fig href_fmt="images/a_fmt2.png"/>'],
+      ['box figure columns with no fig',
+        '<Box index="1.1" types="Physical"><h1-fig-box>T</h1-fig-box><ColumParagraphs><ColumParagraph><normal-box>x</normal-box></ColumParagraph></ColumParagraphs></Box>'],
+      ['box figure columns with two figs',
+        '<Box index="1.1" types="Physical"><h1-fig-box>T</h1-fig-box><ColumParagraphs><ColumParagraph><fig imagePath="/a.webp"/></ColumParagraph><ColumParagraph><fig imagePath="/b.webp"/></ColumParagraph></ColumParagraphs></Box>'],
+      ['ColumParagraphs with a non-column child', '<ColumParagraphs><normal>x</normal></ColumParagraphs>'],
+      ['ColumParagraphs with a count attribute', '<ColumParagraphs count="3"><ColumParagraph><normal>x</normal></ColumParagraph></ColumParagraphs>'],
+    ])('rejects %s', (_label, xml) => {
+      expect(() => figures(xml)).toThrow(XmlChapterError);
+    });
+
+    it('takes a source caption after any figure and ignores an empty source', () => {
+      const result = figures(
+        '<fig imagePath="/a.webp"/><source>Src A</source>' +
+        '<h1-figures-body>T</h1-figures-body><fig imagePath="/b.webp"/><source></source>'
+      );
+      expect(result.children.map((n) => n.caption?.map((c) => c.value).join(''))).toEqual(['Src A', undefined]);
+    });
+
+    it('rejects a titled figure when no chapterNumber is given', () => {
+      expect(() => convertToChapterTree(chapterWith(
+        '<h1-figures-body>T</h1-figures-body><fig imagePath="/a.webp"/>'
+      ))).toThrow(XmlChapterError);
     });
   });
 });
