@@ -164,8 +164,8 @@ export default async function ReportChapterPage({ params }) {
       {/* <SidebarPanel chapterTitle={chapterTitle} audios={audios} videos={videos} /> */}
 
       {/* Main Content */}
-      <div className="flex-1 p-8">
-        <div className="max-w-7xl mx-auto flex gap-6">
+      <div className="flex-1 p-4 sm:p-8 min-w-0 overflow-x-hidden">
+        <div className="max-w-7xl mx-auto flex gap-6 min-w-0">
           <div className="flex-1 min-w-0 max-w-4xl mx-auto">
             <Breadcrumb
               locale={locale}
@@ -204,7 +204,7 @@ export default async function ReportChapterPage({ params }) {
               <div className="relative" id="highlight-layer-root">
                 <ActiveHeadingTracker containerSelector="#highlight-layer-root" />
 
-                <article className="grid grid-cols-1 gap-8 text-black leading-relaxed break-words [&_[id]]:scroll-mt-25">
+                <article className="grid grid-cols-1 gap-8 text-black leading-relaxed break-words [&_[id]]:scroll-mt-25 [&_a[data-footnote-backref]]:text-[#ee2435]">
                   <Chapter />
                 </article>
 

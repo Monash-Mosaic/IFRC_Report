@@ -10,7 +10,6 @@ const INTRINSIC = new Map([
   ['strong', 'strong'],
   ['emphasis', 'em'],
   ['quote', 'blockquote'],
-  ['quoteAuthor', 'cite'],
   ['link', 'a'],
   ['figcaption', 'figcaption'],
 ]);
@@ -44,6 +43,8 @@ function renderNode(node, key) {
     // Props were parsed and validated by the component registry.  Construct a
     // fresh object so a tree cannot mutate registry data or add event props.
     const props = { ...(node.props || {}), key };
+    // ChapterImage takes its source caption as a prop, not as children.
+    if (node.caption) props.caption = renderChildren(node.caption);
     let children;
     try {
       children = renderChildren(node.children);
@@ -91,30 +92,29 @@ function renderNode(node, key) {
     return React.createElement(intrinsic, props, renderChildren(node.children));
   }
 
-  if (node.type === 'figure') {
-    const props = node.props || {};
-    const imageProps = {
-      key,
-      ...(safeAsset(props.src) ? { src: props.src } : {}),
-      ...(typeof props.alt === 'string' ? { alt: props.alt } : { alt: '' }),
-    };
-    const caption = typeof props.caption === 'string'
-      ? React.createElement('figcaption', { key: `${key}-caption` }, props.caption)
+  if (node.type === 'endnoteReference') {
+    return Number.isInteger(node.n)
+      ? React.createElement('sup', { key },
+        React.createElement('a', { id: `endnote-ref-${node.n}`, href: `#endnote-${node.n}` }, String(node.n)))
       : null;
-    return React.createElement('figure', { key },
-      React.createElement('img', imageProps),
-      renderChildren(node.children),
-      caption);
   }
 
-  if (node.type === 'endnoteReference') {
-    const id = typeof node.id === 'string' && /^[\w-]+$/.test(node.id) ? node.id : null;
-    return id
-      ? React.createElement('sup', { key },
-        React.createElement('a', { href: `#endnote-${id}` }, node.label || id))
-      : null;
+  if (node.type === 'endnotes') {
+    return React.createElement('ol', {
+      key,
+      className: 'list-decimal ps-12 [&>li::marker]:text-[#ee2435] [&>li::marker]:font-bold',
+    }, ...(node.children || []).map((item, i) => React.createElement('li', {
+      key: `endnote-${i}`,
+      id: `endnote-${item.n}`,
+      value: item.n,
+      className: 'mb-3',
+    }, ...renderChildren(item.children), ' ',
+    React.createElement('a', {
+      href: `#endnote-ref-${item.n}`,
+      'aria-label': `Back to reference ${item.n}`,
+    }, '↩'))));
   }
-  
+
   if (node.type === 'table' || node.type === 'tableCell' || node.type === 'tableHeaderCell') {
     const tag = node.type === 'table' ? 'table' : node.type === 'tableHeaderCell' ? 'th' : 'td';
     return React.createElement(tag, { key }, renderChildren(node.children));
@@ -131,13 +131,6 @@ function headingClassName(depth) {
     4: 'text-xl',
   };
   return `font-bold ${sizeByDepth[depth] || sizeByDepth[1]} text-balance`;
-}
-
-/** Returns a safe asset path. */
-function safeAsset(value) {
-  return typeof value === 'string' && value.startsWith('/') &&
-    !value.includes('..') && !value.includes('\\') &&
-    !/^[a-z][a-z\d+.-]*:/i.test(value);
 }
 
 /** Returns a safe same-document or HTTPS link value. */

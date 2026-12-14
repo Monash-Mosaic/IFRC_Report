@@ -34,6 +34,8 @@ const COMPONENT_REGISTRY = {
     parse: parseImageAttributes,
     children: 'inline',
   },
+  ColumParagraphs: { component: CustomComponents.ColumParagraphs, attributes: new Set(), children: new Set(['ColumParagraph']) },
+  ColumParagraph: { component: CustomComponents.ColumParagraph, attributes: new Set(), children: 'flow' },
   ContributorTag: { component: CustomComponents.ContributorTag, attributes: new Set(), children: new Set(['Contributor']) },
   Contributor: {
     component: CustomComponents.Contributor,
@@ -50,8 +52,20 @@ const COMPONENT_REGISTRY = {
   AsksAims: { component: CustomComponents.AsksAims, attributes: new Set(), children: new Set(['Asks', 'Aims']) },
   Asks: { component: CustomComponents.Asks, attributes: new Set(), children: new Set(['recommendations']) },
   Aims: { component: CustomComponents.Aims, attributes: new Set(), children: new Set(['recommendations']) },
+  EndnotesLink: { component: CustomComponents.EndnotesLink, attributes: new Set(), children: 'inline' },
   Reccomendations: { component: CustomComponents.Reccomendations, attributes: new Set(), children: 'inline' },
   ReccomendationsTitle: { component: CustomComponents.ReccomendationsTitle, attributes: new Set(), children: 'inline' },
+  HeadingLabel: {
+    component: CustomComponents.HeadingLabel,
+    attributes: new Set(['index', 'className']),
+    validate(node, props) {
+      props.index = parseRequiredString(props.index, 'index', node);
+      if (!/^\d+\.\d+$/.test(props.index)) {
+        throw new XmlChapterError('HeadingLabel requires a valid index', { node, attribute: 'index' });
+      }
+    },
+    children: new Set(),
+  },
 };
 
 const FLOW_TAGS = new Set([
@@ -64,7 +78,7 @@ const FLOW_TAGS = new Set([
   'normal-first-col', 'normal-last-col', 'normal-last-col-next',
   'normal-box-numbered-list', 'numbered-list', 'recommendations', 'toh-body-box', 'toh-body',
   'ContributorTag', 'Anchor', 'AsksAims',
-  'TohInsight', 'ChapterImage',
+  'TohInsight', 'ChapterImage', 'ColumParagraphs',
 ]);
 
 /** Returns the approved component registry entry for an XML component name. */
