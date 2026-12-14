@@ -56,6 +56,16 @@ describe('XML chapter normalization', () => {
     ]);
   });
 
+  it('coalesces consecutive list items inside a component so they render as a styled list', () => {
+    const result = convertToChapterTree(chapterWith(
+      '<Box index="1.1" types="Physical"><normal-box-bullet-list>one</normal-box-bullet-list>' +
+        '<normal-box-bullet-list>two</normal-box-bullet-list></Box>'
+    ));
+    expect(result.children[0].children).toMatchObject([
+      { type: 'list', ordered: false, children: [{ type: 'listItem' }, { type: 'listItem' }] },
+    ]);
+  });
+
   it('rejects visible tags that are not part of the chapter vocabulary', () => {
     expect(() => convertToChapterTree(parseXmlSource(
       '<Story><Story><chapter-title>T</chapter-title><unknown>visible</unknown></Story></Story>'
@@ -313,8 +323,8 @@ describe('XML chapter normalization', () => {
     const columns = box11.children[anchorAt + 1];
     expect(columns.name).toBe('ColumParagraphs');
     const [textColumn, imageColumn] = columns.children;
-    expect(textColumn.children.map((n) => n.type))
-      .toEqual(['paragraph', 'paragraph', 'listItem', 'listItem', 'listItem', 'paragraph']);
+    expect(textColumn.children.map((n) => n.type)).toEqual(['paragraph', 'paragraph', 'list', 'paragraph']);
+    expect(textColumn.children[2].children).toHaveLength(3);
     expect(imageColumn.children).toMatchObject([
       { name: 'ChapterImage', props: { imagePath: '/wdr25/chapter-01/fig-1-1-c_opt.webp', alt: 'Posts on X, November and December 2024' } },
     ]);

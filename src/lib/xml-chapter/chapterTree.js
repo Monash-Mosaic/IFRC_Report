@@ -420,7 +420,7 @@ function componentNode(n) {
       throw new XmlChapterError('AsksAims requires Asks before Aims', { node: n });
     }
   }
-  return component(name, props, convertBlocks(childrenOf(n), n));
+  return component(name, props, coalesceLists(convertBlocks(childrenOf(n), n)));
 }
 
 /**
@@ -495,7 +495,7 @@ function boxAnchor(titleText, fig) {
   return anchor;
 }
 
-/** Merges consecutive top-level list items into one ordered or unordered list. */
+/** Merges consecutive list items into one ordered or unordered list. */
 function coalesceLists(nodes) {
   const result = [];
   for (const n of nodes) {
