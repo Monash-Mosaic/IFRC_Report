@@ -29,7 +29,8 @@ describe('XML chapter renderer', () => {
     expect(html).toContain('class="font-bold text-3xl text-balance"');
     expect(html).toContain('<p>A <strong>safe</strong></p>');
     expect(html).toContain('<ul class="');
-    expect(html).toContain("list-['—']");
+    // React escapes ' as &#x27; in attribute values; the browser decodes it back to list-['—'].
+    expect(html).toContain('list-[&#x27;—&#x27;]');
     expect(html).toContain('marker:text-[#ee2435]');
     expect(html).toContain('<li class="mb-3">One</li>');
   });
