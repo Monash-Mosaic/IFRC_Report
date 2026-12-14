@@ -34,6 +34,38 @@ describe('XML chapter normalization', () => {
     expect(result.children[0].children).toHaveLength(2);
   });
 
+  it('coalesces bullet and numbered items inside Box components', () => {
+    // Include inter-element whitespace like the publisher XML files.
+    const result = convertToChapterTree(parseXmlSource(
+      '<Story><Story><chapter-title>T</chapter-title>' +
+        '<Box index="1.1" types="Physical">\n' +
+        '  <normal-box-bullet-list>one</normal-box-bullet-list>\n' +
+        '  <normal-box-bullet-list>two</normal-box-bullet-list>\n' +
+        '  <normal-box-numbered-list><bold>Title</bold> description</normal-box-numbered-list>\n' +
+        '  <normal-box-numbered-list>second</normal-box-numbered-list>\n' +
+        '</Box></Story></Story>'
+    ));
+    const boxChildren = result.children[0].children;
+    expect(boxChildren.map((n) => [n.type, n.ordered])).toEqual([
+      ['list', false], ['list', true],
+    ]);
+    expect(boxChildren[0].children).toHaveLength(2);
+    expect(boxChildren[1].children).toHaveLength(2);
+    expect(boxChildren[1].children[0].children.map((n) => n.type)).toEqual([
+      'strong', 'text',
+    ]);
+  });
+
+  it('coalesces consecutive list items inside a component so they render as a styled list', () => {
+    const result = convertToChapterTree(chapterWith(
+      '<Box index="1.1" types="Physical"><normal-box-bullet-list>one</normal-box-bullet-list>' +
+        '<normal-box-bullet-list>two</normal-box-bullet-list></Box>'
+    ));
+    expect(result.children[0].children).toMatchObject([
+      { type: 'list', ordered: false, children: [{ type: 'listItem' }, { type: 'listItem' }] },
+    ]);
+  });
+
   it('rejects visible tags that are not part of the chapter vocabulary', () => {
     expect(() => convertToChapterTree(parseXmlSource(
       '<Story><Story><chapter-title>T</chapter-title><unknown>visible</unknown></Story></Story>'
@@ -291,8 +323,8 @@ describe('XML chapter normalization', () => {
     const columns = box11.children[anchorAt + 1];
     expect(columns.name).toBe('ColumParagraphs');
     const [textColumn, imageColumn] = columns.children;
-    expect(textColumn.children.map((n) => n.type))
-      .toEqual(['paragraph', 'paragraph', 'listItem', 'listItem', 'listItem', 'paragraph']);
+    expect(textColumn.children.map((n) => n.type)).toEqual(['paragraph', 'paragraph', 'list', 'paragraph']);
+    expect(textColumn.children[2].children).toHaveLength(3);
     expect(imageColumn.children).toMatchObject([
       { name: 'ChapterImage', props: { imagePath: '/wdr25/chapter-01/fig-1-1-c_opt.webp', alt: 'Posts on X, November and December 2024' } },
     ]);
