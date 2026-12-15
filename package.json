@@ -72,7 +72,7 @@
     "autoprefixer": "^10.5.2",
     "baseline-browser-mapping": "^2.10.40",
     "cloudflared": "^0.7.1",
-    "cssnano": "^8.0.2",
+    "cssnano": "^10.1.1",
     "eslint": "^9",
     "eslint-config-next": "^16.4.5",
     "eslint-config-prettier": "^10.1.8",
