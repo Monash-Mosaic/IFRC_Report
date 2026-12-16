@@ -113,6 +113,9 @@ const COMPONENT_REGISTRY = {
       ]);
       if (!allowed.has(props.type)) {
         throw new XmlChapterError(`Invalid TohIcon type "${props.type}"`, { node, attribute: 'type' });
+      }
+    }
+  },
   HeadingLabel: {
     component: CustomComponents.HeadingLabel,
     attributes: new Set(['index', 'className']),
