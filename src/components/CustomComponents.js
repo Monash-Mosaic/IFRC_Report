@@ -804,6 +804,24 @@ export function TableCell({ children, className = '', ...props }) {
   )
 }
 
+const TOH_ICON_BY_TYPE = {
+  Physical,
+  Psychological,
+  Social,
+  Societal,
+  Informational,
+  Deprivational,
+  Digital,
+  Longitudinal,
+};
+
+/** Renders a typology-of-harm icon by canonical type name. */
+export function TohIcon({ type, ...props }) {
+  const Icon = TOH_ICON_BY_TYPE[type];
+  if (!Icon) return null;
+  return <Icon {...props} />;
+}
+
 const CustomComponents = {
   Box,
   H1Contributor,
@@ -851,7 +869,8 @@ const CustomComponents = {
   TableRow,
   TableHeaderCell,
   TableBody,
-  TableCell
+  TableCell,
+  TohIcon,
 };
 
 export default CustomComponents;

@@ -340,7 +340,7 @@
           <toh>p1.20</toh>
         </Cell>
         <Cell aid:table="cell" aid:crows="1" aid:ccols="1" aid:ccolwidth="80">
-          <normal-first-col>Deprivational/financial/economic</normal-first-col>
+          <normal-first-col>Deprivational / financial / economic</normal-first-col>
         </Cell>
         <Cell aid:table="cell" aid:crows="1" aid:ccols="1" aid:ccolwidth="356">
           <normal-last-col>Livelihood disruption, economic loss, loss of access to essential resources or services, financial losses, theft, looting, fraud, scams, diversion of resources, inability to procure necessities, restrictions on funding, extortion, loss of reputation, loss of donor support.</normal-last-col>
@@ -349,7 +349,7 @@
           <toh>p3.25</toh>
         </Cell>
         <Cell aid:table="cell" aid:crows="1" aid:ccols="1" aid:ccolwidth="80">
-          <normal-first-col>Digital/technological</normal-first-col>
+          <normal-first-col>Digital / technological</normal-first-col>
         </Cell>
         <Cell aid:table="cell" aid:crows="1" aid:ccols="1" aid:ccolwidth="356">
           <normal-last-col>Attacks on digital identity, doxing, algorithmic amplification of harmful content, deepfakes, botdriven abuse, platform manipulation (see <cross-reference-link>Annex I: Glossary, on page 353</cross-reference-link>).
@@ -359,7 +359,7 @@
           <toh>p5.10</toh>
         </Cell>
         <Cell aid:table="cell" aid:crows="1" aid:ccols="1" aid:ccolwidth="80">
-          <normal-first-col>Longitudinal/intergenerational (crosscutting dimension)</normal-first-col>
+          <normal-first-col>Longitudinal / intergenerational (crosscutting dimension)</normal-first-col>
         </Cell>
         <Cell aid:table="cell" aid:crows="1" aid:ccols="1" aid:ccolwidth="356">
           <normal-last-col>Lasting effects on children exposed to harmful narratives, breakdown of intergenerational trust, perpetuation of stereotypes or trauma, loss of hope.</normal-last-col>
