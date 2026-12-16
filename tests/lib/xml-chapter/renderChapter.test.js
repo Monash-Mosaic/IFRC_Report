@@ -55,6 +55,8 @@ describe('XML chapter renderer', () => {
     expect(html).toContain('Physical');
     expect(html).toContain('<svg');
     expect(html).not.toMatch(/<h2[^>]*>Typology of harm<\/h2>/);
+  });
+
   it('renders auto-numbered h1 headings with HeadingLabel', () => {
     const tree = convertToChapterTree(parseXmlSource(
       '<Story><Story><chapter-title>T</chapter-title>' +

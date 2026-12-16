@@ -816,10 +816,10 @@ const TOH_ICON_BY_TYPE = {
 };
 
 /** Renders a typology-of-harm icon by canonical type name. */
-export function TohIcon({ type, className = 'w-8 h-8', ...props }) {
+export function TohIcon({ type, ...props }) {
   const Icon = TOH_ICON_BY_TYPE[type];
   if (!Icon) return null;
-  return <Icon className={className} {...props} />;
+  return <Icon {...props} />;
 }
 
 const CustomComponents = {

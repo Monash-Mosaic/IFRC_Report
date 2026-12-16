@@ -152,10 +152,7 @@ export function convertToChapterTree(root, context = {}) {
   const subtitle = subtitleNode?.name === 'chapter-subtitle' ? clean(textValue(subtitleNode)) : '';
 
   // Convert the story children into normalized chapter nodes
-  const raw = childrenOf(story).flatMap((n) => {
-    const value = convertNode(n, false, story);
-    return value ? (Array.isArray(value) ? value : [value]) : [];
-  });
+  const raw = convertBlocks(childrenOf(story), story);
 
   // Coalesce consecutive list items into a single list, attach table captions from
   // preceding h1-tables titles, and keep orphan titles as ordinary headings.
